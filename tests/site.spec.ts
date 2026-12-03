@@ -10,6 +10,8 @@ test('home has working content and downloadable resume', async ({ page, request 
   expect(sitemapText).toContain('/projects/inferscope/');
   expect(sitemapText).toContain('/projects/ai-chip-design/');
   expect(sitemapText).toContain('/projects/socialagent/');
+  expect(sitemapText).toContain('/projects/pa-load-pull/');
+  expect(sitemapText).toContain('/projects/em-matching-network/');
   const social = await request.get('/social-card.png');
   expect(social.ok()).toBeTruthy();
   const resume = await request.get('/resume/Neeraj_Solanki_Resume.pdf');
@@ -19,15 +21,22 @@ test('home has working content and downloadable resume', async ({ page, request 
     const response = await request.get(`/projects/${slug}/`);
     expect(response.ok()).toBeTruthy();
   }
-  await page.goto('/projects/ai-chip-design/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('AI Accelerator Design');
-  const benchmarks = page.getByRole('region', { name: 'Benchmark results' });
-  await expect(benchmarks.getByRole('img')).toHaveCount(3);
-  for (const asset of await benchmarks.locator('img, a[download]').evaluateAll((elements) =>
-    elements.map((element) => element.getAttribute('src') ?? element.getAttribute('href')!),
-  )) {
-    const response = await request.get(asset);
-    expect(response.ok(), asset).toBeTruthy();
+  for (const [slug, title, figures] of [
+    ['ai-chip-design', 'AI Accelerator Design', 3],
+    ['pa-load-pull', 'PA Load-Pull Dataset & Surrogate', 1],
+    ['em-matching-network', 'EM-Aware Matching Network Design Assistant', 1],
+  ] as const) {
+    await page.goto(`/projects/${slug}/`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    const benchmarks = page.getByRole('region', { name: 'Benchmark results' });
+    await expect(benchmarks.getByRole('img')).toHaveCount(figures);
+    const evidenceAssets = await benchmarks.locator('img, a[download]').evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('src') ?? element.getAttribute('href')!),
+    );
+    for (const asset of evidenceAssets) {
+      const response = await request.get(asset);
+      expect(response.ok(), asset).toBeTruthy();
+    }
   }
   await page.goto('/projects/socialagent/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('SocialAgent');
@@ -62,7 +71,7 @@ test('project areas link to their projects and chart controls work', async ({ pa
     page.locator('.project-card').getByRole('heading', { name: 'AI Accelerator Design' }),
   ).toBeVisible();
   await page.goto('/work/');
-  await expect(page.locator('.project-card')).toHaveCount(13);
+  await expect(page.locator('.project-card')).toHaveCount(15);
   await page.goto('/projects/inferscope/');
   await page.getByRole('button', { name: 'System throughput' }).click();
   await expect(page.locator('#chart-label')).toHaveText('System output tokens per second');
@@ -119,6 +128,8 @@ test('case studies and area pages fit narrow viewports', async ({ page }) => {
     '/projects/inferscope/',
     '/projects/ai-chip-design/',
     '/projects/socialagent/',
+    '/projects/pa-load-pull/',
+    '/projects/em-matching-network/',
     '/projects/cartograph/',
     '/work/',
     '/work/edge-ai/',

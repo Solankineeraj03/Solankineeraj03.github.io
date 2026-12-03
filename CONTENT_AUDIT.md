@@ -27,3 +27,9 @@ Reviewed 2026-10-08. The newest local resume is `Neeraj_Solanki_Resumei.pdf` (mo
 
 - The description follows the SocialAgent README at commit `fefb072` and the captioned walkthrough of its fictional café. The recording uses the real workspace, CPU-rendered media, and simulated delivery receipts.
 - Published assets are the reviewed walkthrough, its poster, English captions, and transcript.
+
+## 2026-12-03 RF design projects
+
+- The PA and EM case studies use the checked-in artifacts from RF project commit `d9cdb01`. The published plots and small benchmark downloads are copies of those artifacts.
+- PA errors are from 3,000 held-out load-region points in the generic Class-AB behavioral sweep. The Keysight ADS adapter is described as an integration path. Licensed ADS results are pending.
+- The EM comparison uses a single 25 Ω microstrip fixture. All three methods verified the same design. The 76.9% reduction compares against the exhaustive fixed grid, and the case study also gives the faster early-stop grid count.

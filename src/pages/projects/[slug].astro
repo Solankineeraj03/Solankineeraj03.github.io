@@ -145,7 +145,7 @@ const related = projects
                     <div class="figure-data">
                       {figure.data.map((file) => (
                         <a href={file.href} download>
-                          {file.label} (CSV)
+                          {file.label} ({file.format ?? 'CSV'})
                         </a>
                       ))}
                     </div>

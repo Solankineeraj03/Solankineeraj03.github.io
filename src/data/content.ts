@@ -76,7 +76,7 @@ export type Project = {
     height: number;
     alt: string;
     caption: string;
-    data: { href: string; label: string }[];
+    data: { href: string; label: string; format?: 'JSON' | 'Touchstone' }[];
   }[];
 };
 
@@ -213,6 +213,110 @@ export const projects: Project[] = [
       caption:
         'This 2:36 recording uses the actual application with a fictional café, simulated social delivery, and AI-generated narration.',
     },
+  },
+  {
+    slug: 'pa-load-pull',
+    name: 'PA Load-Pull Dataset & Surrogate',
+    kicker: 'RF power amplifier design',
+    summary:
+      'A load-pull sweep and FastAPI explorer for predicting power amplifier gain, efficiency, and output power across complex loads.',
+    problem:
+      'A load-pull sweep crosses frequency, input drive, supply voltage, and complex load impedance. A useful surrogate has to generalize to unfamiliar loads and identify the candidates worth checking in the simulator.',
+    approach:
+      'I built a resumable Python sweep that records operating points, convergence, and provenance in HDF5. A PyTorch ensemble learns gain and power-added efficiency (PAE), and FastAPI serves predictions with empirical uncertainty intervals. The search uses that uncertainty to prioritize candidate loads for simulation. A Keysight ADS adapter accepts a licensed harmonic-balance testbench.',
+    result:
+      'The generic Class-AB behavioral simulator produced 18,000 converged operating points. On 3,000 points from held-out load regions, the model reached 0.032 dB gain MAE and 0.050 percentage-point PAE MAE. All eight recommended loads converged above 17 dBm output when rerun in the same simulator.',
+    status: 'Behavioral simulation benchmark',
+    categories: ['edge-ai', 'applied-ml'],
+    stack: ['Python', 'PyTorch', 'FastAPI', 'HDF5', 'Keysight ADS adapter'],
+    featured: true,
+    highlight: {
+      value: '0.032 dB',
+      label: 'gain MAE on 3,000 held-out points from a Class-AB behavioral simulation',
+    },
+    visual: 'flow',
+    flow: {
+      label: 'LOAD-PULL WORKFLOW',
+      nodes: [
+        ['Sweep', 'OPERATING POINTS'],
+        ['Predict', 'PYTORCH ENSEMBLE'],
+        ['Verify', 'CANDIDATE LOADS'],
+      ],
+    },
+    figures: [
+      {
+        src: '/benchmarks/pa-load-pull/held_out_parity.png',
+        width: 1530,
+        height: 702,
+        alt: 'Predicted gain and PAE follow the parity line for 3,000 held-out load-pull points.',
+        caption:
+          'Entire angular sectors of the load reflection coefficient were reserved for testing. A separate sector calibrated the ensemble’s empirical uncertainty intervals.',
+        data: [
+          {
+            href: '/benchmarks/pa-load-pull/behavioral_metrics.json',
+            label: 'Held-out metrics and dataset provenance',
+            format: 'JSON',
+          },
+          {
+            href: '/benchmarks/pa-load-pull/behavioral_verification.json',
+            label: 'Candidate verification results',
+            format: 'JSON',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'em-matching-network',
+    name: 'EM-Aware Matching Network Design Assistant',
+    kicker: 'RF matching and EM simulation',
+    summary:
+      'A geometry-to-simulation workflow that screens microstrip matching networks, verifies the design with full-wave openEMS, and exports a KLayout layout.',
+    problem:
+      'Each full-wave solve adds cost to a matching-network sweep. Screening can prioritize which geometry to solve while preserving a requirement on return loss across the design band.',
+    approach:
+      'I generated stepped-width microstrip geometries and solved each selected two-port network in openEMS. The pipeline parses Touchstone data and checks frequency grids, reference impedance, reciprocity, and passivity before fitting a Gaussian-process correction to a transmission-line model. The leading candidate is checked on a finer mesh before GDS export through KLayout.',
+    result:
+      'Fine-mesh openEMS verified 24.68 dB worst-case return loss from 2.34 to 2.54 GHz into 25 Ω, exceeding the 18 dB target. Including warm-up and final verification, the surrogate used 6 evaluations versus 26 for the exhaustive grid, a 76.9% reduction. A fixed grid that stopped at the first verified match used 4 evaluations on this fixture.',
+    status: 'Full-wave simulation benchmark',
+    categories: ['edge-ai'],
+    stack: ['Python', 'openEMS', 'SciPy', 'scikit-learn', 'KLayout', 'Touchstone'],
+    featured: true,
+    highlight: {
+      value: '24.68 dB',
+      label: 'worst-case return loss across 2.34–2.54 GHz in fine-mesh openEMS',
+    },
+    visual: 'flow',
+    flow: {
+      label: 'MATCHING NETWORK WORKFLOW',
+      nodes: [
+        ['Geometry', 'MICROSTRIP'],
+        ['Screen', 'GAUSSIAN PROCESS'],
+        ['Verify', 'OPENEMS FDTD'],
+      ],
+    },
+    figures: [
+      {
+        src: '/benchmarks/em-matching-network/return_loss.png',
+        width: 1350,
+        height: 774,
+        alt: 'The verified transformer stays above the 18 dB return-loss target across the shaded band.',
+        caption:
+          'The shaded region marks the design band. The selected 9.00 × 3.15 mm transformer was simulated on a 0.42 mm mesh with independent excitation at each 50 Ω reference port.',
+        data: [
+          {
+            href: '/benchmarks/em-matching-network/benchmark.json',
+            label: 'Search comparison and solver settings',
+            format: 'JSON',
+          },
+          {
+            href: '/benchmarks/em-matching-network/recommended.s2p',
+            label: 'Verified two-port S-parameters',
+            format: 'Touchstone',
+          },
+        ],
+      },
+    ],
   },
   {
     slug: 'cartograph',
